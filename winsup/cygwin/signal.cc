@@ -404,7 +404,7 @@ killpg (pid_t pgrp, int sig)
 extern "C" void
 abort (void)
 {
-  _my_tls.incyg++;
+  _InterlockedIncrement(&_my_tls.incyg);
   sig_dispatch_pending ();
   /* Ensure that SIGABRT can be caught regardless of blockage. */
   sigset_t sig_mask;
