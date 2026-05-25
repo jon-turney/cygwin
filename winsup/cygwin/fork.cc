@@ -44,8 +44,8 @@ class frok
   int child_pid;
   int this_errno;
   HANDLE hchild;
-  int parent (volatile char * volatile here);
-  int child (volatile char * volatile here);
+  int parent (char * here);
+  int child (char * here);
   bool error (const char *fmt, ...);
   friend int dofork (void **, bool, bool *);
 };
@@ -132,7 +132,7 @@ child_info::prefork (bool detached)
 }
 
 int
-frok::child (volatile char * volatile here)
+frok::child (char * here)
 {
   HANDLE& hParent = ch.parent;
 
@@ -205,7 +205,7 @@ frok::child (volatile char * volatile here)
 }
 
 int
-frok::parent (volatile char * volatile stack_here)
+frok::parent (char * stack_here)
 {
   HANDLE forker_finished;
   DWORD rc;
@@ -698,7 +698,7 @@ dofork (void **proc, bool do_atfork_handlers, bool *with_forkables)
 
     ischild = !!setjmp (grouped.ch.jmp);
 
-    volatile char * volatile stackp;
+    char * stackp;
 #if defined(__x86_64__)
     __asm__ volatile ("movq %%rsp,%0": "=r" (stackp));
 #elif defined(__aarch64__)
