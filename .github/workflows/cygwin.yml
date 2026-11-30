@@ -169,6 +169,7 @@ jobs:
           texlive-collection-pictures,
           xmlto,
           zlib-devel
+        allow-test-packages: 'true'
 
     # build
     - name: Build Cygwin
