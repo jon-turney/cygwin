@@ -156,6 +156,7 @@ jobs:
           gettext-devel,
           libiconv,
           libiconv-devel,
+          libintl-devel=0.26-2,
           libzstd-devel,
           make,
           mingw64-${{ matrix.pkgarch }}-gcc-g++,
