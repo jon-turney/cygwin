@@ -118,10 +118,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        testpkgs: [true, false]
         include:
         - target: x86_64-pc-cygwin
           pkgarch: x86_64
-    name: Windows native ${{ matrix.pkgarch }}
+    name: Windows native ${{ matrix.pkgarch }} testpkgs=${{ matrix.testpkgs }}
 
     steps:
     # checkout action uses the native git (we can avoid this messing up line
@@ -169,6 +170,7 @@ jobs:
           texlive-collection-pictures,
           xmlto,
           zlib-devel
+        allow-test-packages: ${{ matrix.testpkgs }}
 
     # build
     - name: Build Cygwin
@@ -203,6 +205,7 @@ jobs:
         name: cygwin-install-${{ matrix.pkgarch }}
         path: |
           install
+      if: ${{ ! matrix.testpkgs }}
 
     # test
     - name: Test Cygwin
