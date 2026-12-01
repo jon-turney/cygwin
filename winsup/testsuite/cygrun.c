@@ -61,7 +61,7 @@ main (int argc, char **argv)
   memset (&pi, 0, sizeof (pi));
   if (!CreateProcess (0, command, 0, 0, 1, 0, 0, 0, &sa, &pi))
     {
-      fprintf (stderr, "CreateProcess %s failed\n", command);
+      fprintf (stderr, "CreateProcess %s failed 0x%08x\n", command, GetLastError());
       exit (1);
     }
 
@@ -79,6 +79,8 @@ main (int argc, char **argv)
   else
     {
       GetExitCodeProcess (pi.hProcess, &ec);
+      if (ec)
+	fprintf (stderr, "Process exit code 0x%08x\n", ec);
     }
 
   CloseHandle (pi.hProcess);
