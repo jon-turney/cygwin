@@ -373,6 +373,37 @@ dll_load (HANDLE& handle, PWCHAR name)
    in the wrapper, after return from the function, when we exactly know
    where the original return address is stored on the stack. */
 
+/*
+   gcc >= 17 has a different ABI for returning 128-bit values
+*/
+
+#if __GNUC__ >= 17
+#define INIT_WRAPPER(func) \
+__asm__ ("								\n\
+	.text								\n\
+	.p2align 4,,15							\n\
+	.seh_proc _" #func "						\n\
+_" #func ":								\n\
+	pushq	%rbp							\n\
+	.seh_pushreg %rbp						\n\
+	movq	%rsp,%rbp						\n\
+	.seh_setframe %rbp,0						\n\
+	subq	$0x20,%rsp						\n\
+	.seh_stackalloc 32						\n\
+	.seh_endprologue						\n\
+	leaq	0x10(%rsp),%rcx		# slot for 128 bit return value	\n\
+	movq	0x28(%rsp),%rdx		# return address as parameter	\n\
+	call	" #func "						\n\
+	movq	0x10(%rsp),%rax		# copy over to %rax and %rdx	\n\
+	movq	0x18(%rsp),%rdx						\n\
+	leaq	dll_chain(%rip),%rcx	# load address of dll_chain	\n\
+	movq	%rcx,0x28(%rsp)		# and overwrite return address	\n\
+	addq	$0x20,%rsp						\n\
+	popq	%rbp							\n\
+	ret								\n\
+	.seh_endproc							\n\
+");
+#else
 #define INIT_WRAPPER(func) \
 __asm__ ("								\n\
 	.text								\n\
@@ -398,6 +429,7 @@ _" #func ":								\n\
 	ret								\n\
 	.seh_endproc							\n\
 ");
+#endif
 
 INIT_WRAPPER (std_dll_init)
 
